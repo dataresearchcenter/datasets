@@ -19,7 +19,7 @@ maintainer:
   name: "||)·|()"
   url: https://investigativedata.io
 coverage:
-  schedule: "13 12 * * *"
+  schedule: "43 12 * * *"
   frequency: daily
 content_type: documents
 
@@ -48,6 +48,9 @@ pipeline:
 
   download:
     method: fetch
+    params:
+      # dserver.bundestag.de is behind the Bundestag's rate limiter (Enodia)
+      http_rate_limit: 20
     handle:
       pass: store
 

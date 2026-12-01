@@ -7,7 +7,7 @@ summary: |
   Bundestag (german parliament) for lobbying purposes. Registration is required
   by a federal law since 2022. Also contains clients, agents and donators.
 coverage:
-  schedule: "13 12 * * *"
+  schedule: "13 14 * * *"
   countries:
     - de
   frequency: weekly
@@ -26,7 +26,9 @@ content_type: structured
 extract:
   handler: ./extract.py:handle
   sources:
-    - uri: https://www.lobbyregister.bundestag.de/sucheDetailJson?sort=REGISTRATION_DESC
+    # the api key is public, see
+    # https://www.lobbyregister.bundestag.de/informationen-und-hilfe/open-data-1049716
+    - uri: https://api.lobbyregister.bundestag.de/rest/v2/registerentries?apikey=5bHB2zrUuHR6YdPoZygQhWfg2CBrjUOi
 
 transform:
   handler: ./transform.py:handle

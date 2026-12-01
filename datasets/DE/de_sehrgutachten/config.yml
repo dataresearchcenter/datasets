@@ -36,6 +36,10 @@ pipeline:
 
   fetch:
     method: fetch
+    params:
+      # www.bundestag.de is behind a rate limiter (Enodia) that answers with a
+      # challenge page when exceeded
+      http_rate_limit: 20
     handle:
       pass: parse
 
@@ -47,6 +51,10 @@ pipeline:
 
   download:
     method: fetch
+    params:
+      # www.bundestag.de is behind a rate limiter (Enodia) that answers with a
+      # challenge page when exceeded
+      http_rate_limit: 20
     handle:
       pass: store
 
