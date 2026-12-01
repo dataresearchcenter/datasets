@@ -401,12 +401,10 @@ name = "anystore"
 version = "1.5.8"
 description = "Store and cache things anywhere"
 optional = false
-python-versions = "<3.16,>=3.11"
+python-versions = ">=3.11,<3.16"
 groups = ["main"]
-files = [
-    {file = "anystore-1.5.8-py3-none-any.whl", hash = "sha256:af2611d343b94db2f3b9fcb02739d0c265ac8863f006650fac341032a113c7f0"},
-    {file = "anystore-1.5.8.tar.gz", hash = "sha256:debd4b9cf73cd37dca3f5de9b257eb4a8ac13685c1e9da78f59dae8a9b0b9a33"},
-]
+files = []
+develop = false
 
 [package.dependencies]
 "backports.zstd" = {version = "*", markers = "python_version < \"3.14\""}
@@ -416,15 +414,15 @@ dateparser = ">=1.5.1,<2.0.0"
 fsspec = ">2023.10,<2027"
 imohash = ">=1.1.0,<2.0.0"
 orjson = ">=3.12.0,<4.0.0"
-putfs = {version = ">=0.6.3,<0.7.0", optional = true, markers = "extra == \"putfs\""}
+putfs = {version = ">=0.6.3,<0.7.0", optional = true}
 pyaml = ">=26.7.0,<27.0.0"
 pydantic = ">=2.14.4,<3.0.0"
 pydantic-settings = ">=2.16.3,<3.0.0"
 rich = ">=10.0.0,<16.0.0"
 rigour = ">=2.6.2,<3.0.0"
-s3fs = {version = ">2023.10,<2027", optional = true, markers = "extra == \"s3\""}
+s3fs = {version = ">2023.10,<2027", optional = true}
 structlog = ">=22.0.0"
-typer = ">=0.29.2"
+typer = ">=0.29.3"
 uuid7 = ">=0.1.0,<0.2.0"
 
 [package.extras]
@@ -433,7 +431,14 @@ lz4 = ["lz4 (>=4.4.0,<5.0.0)"]
 putfs = ["putfs (>=0.6.3,<0.7.0)"]
 redis = ["fakeredis (>=2.37.1,<3.0.0)", "redis (>=8.1.0)"]
 s3 = ["s3fs (>2023.10,<2027)"]
+sentry = ["sentry-sdk (>=2.0.0,<4.0.0)"]
 sql = ["sqlalchemy (>=2.1.9,<3.0.0)"]
+
+[package.source]
+type = "git"
+url = "https://github.com/dataresearchcenter/anystore.git"
+reference = "HEAD"
+resolved_reference = "45c006854a1f599e89ea6f413b536b400a073982"
 
 [[package]]
 name = "arro3-core"
@@ -6672,4 +6677,4 @@ files = [
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.13,<3.15"
-content-hash = "7a75862676b725475645a82e2defc0f96a79771af45c9c1a19f1344f6ef09adf"
+content-hash = "6d8cea7d76ecd5e65e7060160164814713c1d8af943aeb2e60a6bc1de27852ab"

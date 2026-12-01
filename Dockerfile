@@ -1,6 +1,20 @@
-# Stage 1: Install Python dependencies (rarely changes)
 # pinned by digest so a rebuild doesn't pick up a moved tag, dependabot bumps it
-FROM ghcr.io/dataresearchcenter/investigraph:main@sha256:921ab790797cbcde2279b9be123ebd7c4444418c472bceb3bea7f72672d72783 AS base
+FROM ghcr.io/dataresearchcenter/investigraph:main@sha256:921ab790797cbcde2279b9be123ebd7c4444418c472bceb3bea7f72672d72783 AS upstream
+
+# plyvel and lzip have no wheels for python 3.14: build them here, so the
+# compiler stays out of the image
+FROM upstream AS wheels
+
+USER root
+
+COPY requirements.txt /tmp/
+RUN apt-get -qq update && \
+    apt-get install -qq -y --no-install-recommends g++ libleveldb-dev && \
+    pip wheel -q --no-cache-dir --no-deps -w /wheels \
+        $(grep -E '^(plyvel|lzip)==' /tmp/requirements.txt | cut -d' ' -f1)
+
+# Stage 1: Install Python dependencies (rarely changes)
+FROM upstream AS base
 
 USER root
 
@@ -9,8 +23,13 @@ COPY pyproject.toml setup.py README.md Makefile requirements.txt /datasets/
 COPY common /datasets/common
 
 # Create required structure and install
-RUN mkdir -p /datasets/datasets && \
+RUN --mount=type=bind,from=wheels,source=/wheels,target=/tmp/wheels \
+    apt-get -qq update && \
+    apt-get install -qq -y --no-install-recommends libleveldb1d && \
+    rm -rf /var/lib/apt/lists/* && \
+    mkdir -p /datasets/datasets && \
     pip uninstall -y -q investigraph ftmq memorious4 && \
+    pip install -q --no-cache-dir --no-deps /tmp/wheels/*.whl && \
     pip install -q --no-cache-dir --no-deps -r /datasets/requirements.txt && \
     pip install -q --no-cache-dir psycopg-binary==3.3.2 && \
     pip install -q --no-cache-dir --no-deps /datasets && \
