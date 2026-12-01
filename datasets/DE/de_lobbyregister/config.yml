@@ -7,6 +7,7 @@ summary: |
   Bundestag (german parliament) for lobbying purposes. Registration is required
   by a federal law since 2022. Also contains clients, agents and donators.
 coverage:
+  schedule: "13 12 * * *"
   countries:
     - de
   frequency: weekly

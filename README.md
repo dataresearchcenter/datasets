@@ -8,39 +8,27 @@ Current version: 2025.6.4.0
 
 ## Versioning
 
-This project uses [Calendar Versioning (CalVer)](https://calver.org/) with the pattern:
+Calendar versioning: `YYYY.MM.N`, the `N`th release in that month (starting at 0). Every push to `main` is a release: the `build-docker` workflow checks the image built from it, then [commitizen](https://commitizen-tools.github.io/commitizen/) bumps the version, adds the commits since the last release to `CHANGELOG.md` (from [conventional commit](https://www.conventionalcommits.org/) messages), commits and tags, and the checked image is tagged with the version and `latest`.
 
-```
-YYYY.MM.DD.PATCH
-```
+Every version is a frozen image: `ghcr.io/dataresearchcenter/datasets:<version>`.
 
-- `YYYY` - Full year (e.g., 2025)
-- `MM` - Month (1-12, no leading zero)
-- `DD` - Day (1-31, no leading zero)
-- `PATCH` - Patch number for same-day releases (starts at 0)
+## Crawling
 
-Example: `2025.6.4.0` = June 4th, 2025, first release of the day.
+Datasets are crawled on the schedule in their `config.yml`, a cron expression (UTC), as in [OpenSanctions](https://github.com/opensanctions/opensanctions):
 
-### Bumping the version
-
-The project uses [bumpver](https://github.com/mbarkhau/bumpver) configured in `pyproject.toml`.
-
-```bash
-# Bump to current date (resets PATCH to 0)
-bumpver update
-
-# Bump only the PATCH number (for multiple releases on same day)
-bumpver update --patch
-
-# Preview changes without applying them
-bumpver update --dry
-
-# Preview patch bump without applying
-bumpver update --patch --dry
+```yaml
+coverage:
+  schedule: "30 14 * * *"
 ```
 
-When you run `bumpver update`, it will:
-1. Update the version in `pyproject.toml` and `README.md`
-2. Create a git commit with message: `🔖 bump version X -> Y`
-3. Create a git tag with the new version
-4. Push the commit and tag to the remote repository
+The hourly `crawl` workflow resolves `latest` to its digest, plans the datasets due in that hour (`python contrib/crawl.py plan`) and runs each with `make investigraph|memorious` in that image. Run datasets on demand with the workflow's `datasets` input (names or patterns, e.g. `de_bgh *_ocds_*`).
+
+Optional per dataset:
+
+```yaml
+deploy:
+  image: ghcr.io/dataresearchcenter/datasets:2026.12.3  # freeze to a released image
+  runs_on: self-hosted                                   # GitHub runner label
+```
+
+Before a release, `python contrib/crawl.py check` loads the config and imports the handlers of every scheduled dataset (not frozen) in the new image, without fetching anything.

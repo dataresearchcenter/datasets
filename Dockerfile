@@ -1,5 +1,6 @@
 # Stage 1: Install Python dependencies (rarely changes)
-FROM ghcr.io/dataresearchcenter/investigraph:main AS base
+# pinned by digest so a rebuild doesn't pick up a moved tag, dependabot bumps it
+FROM ghcr.io/dataresearchcenter/investigraph:main@sha256:921ab790797cbcde2279b9be123ebd7c4444418c472bceb3bea7f72672d72783 AS base
 
 USER root
 
@@ -20,6 +21,7 @@ FROM base AS build-tools
 
 COPY Makefile build_catalog.py /datasets/
 COPY catalogs /datasets/catalogs
+COPY contrib /datasets/contrib
 
 RUN chown -R 1000 /datasets
 
@@ -46,7 +48,6 @@ ENTRYPOINT [ "/bin/bash", "-c" ]
 
 ENV HOME=/home/1000
 
-ENV AWS_REGION=eu-central-1
 ENV MEMORIOUS_HTTP_TIMEOUT=3600
 ENV MEMORIOUS_MAX_RUNTIME=18000
 ENV LAKEHOUSE_URI=https://data.openaleph.org

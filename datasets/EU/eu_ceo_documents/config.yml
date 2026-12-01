@@ -21,7 +21,7 @@ content_type: documents
 
 pipeline:
   init:
-    method: utils.operations:init
+    method: init
     handle:
       pass: seed
 
@@ -29,11 +29,6 @@ pipeline:
     method: seed
     params:
       url: https://corporateeurope.org
-    handle:
-      pass: cached_emit
-
-  cached_emit:
-    method: utils.operations:cached_emit
     handle:
       pass: fetch
 
@@ -59,7 +54,7 @@ pipeline:
           - mime_group: documents
     handle:
       store: store
-      fetch: cached_emit
+      fetch: fetch
 
   store:
-    method: utils.operations:store
+    method: lakehouse

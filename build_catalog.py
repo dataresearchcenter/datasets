@@ -1,19 +1,22 @@
-from banal import ensure_list
-import httpx
 import fnmatch
 from typing import Annotated, Any, Generator
 
+import httpx
+import typer
 from anystore.io import smart_write
 from anystore.logging import configure_logging
-from ftmq.model import Catalog as BaseCatalog, Dataset as BaseDataset
+from banal import ensure_list
+from ftmq.model import Catalog as BaseCatalog
+from ftmq.model import Dataset as BaseDataset
+from pydantic import field_validator
 from structlog import get_logger
-import typer
 
 
 class Dataset(BaseDataset):
     """Extended Dataset with aleph_url field."""
 
     aleph_url: str | None = None
+
 
 configure_logging()
 log = get_logger("datasets.build_catalog")
@@ -74,10 +77,33 @@ def get_aleph_url(foreign_id: str) -> str | None:
     return _aleph_lookup.get(foreign_id)
 
 
+def load_each(cls: type, items: Any, kind: str) -> list[Any]:
+    """Build each catalog entry on its own (resolving its `from_uri`): one
+    that can't be loaded is logged and skipped instead of failing the build"""
+    loaded = []
+    for item in ensure_list(items):
+        if isinstance(item, cls):
+            loaded.append(item)
+            continue
+        try:
+            loaded.append(cls(**item))
+        except Exception as e:
+            log.error(
+                f"Skipping {kind}: {type(e).__name__}: {e}",
+                uri=item.get("from_uri") if isinstance(item, dict) else None,
+            )
+    return loaded
+
+
 class Catalog(BaseCatalog):
     include_datasets: list[str] = []
     exclude_datasets: list[str] = []
     patch_metadata: dict[str, Any] = {}
+
+    @field_validator("datasets", mode="before")
+    @classmethod
+    def load_datasets(cls, value: Any) -> list[BaseDataset]:
+        return load_each(BaseDataset, value, "dataset")
 
     def patch_dataset(self, ds: BaseDataset) -> Dataset:
         prefix = self.patch_metadata.get("dataset_prefix")
@@ -109,6 +135,11 @@ class Catalog(BaseCatalog):
 
 class MultiCatalog(Catalog):
     include_catalogs: list[Catalog] = []
+
+    @field_validator("include_catalogs", mode="before")
+    @classmethod
+    def load_catalogs(cls, value: Any) -> list[Catalog]:
+        return load_each(Catalog, value, "catalog")
 
     def get_datasets(self) -> Generator[Dataset, None, None]:
         yield from super().get_datasets()

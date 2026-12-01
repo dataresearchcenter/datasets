@@ -1,22 +1,46 @@
 name: build-docker
 
+# Every push builds an image, tagged with its branch and commit sha only, and
+# checks it: the scheduled datasets (and on a branch the changed ones) load and
+# import in it. On main the checked image is then released: commitizen bumps
+# the version (YYYY.MM.N) and the changelog, commits and tags, and the image
+# gets the version and `latest` tags. `latest` is what the crawl workflow
+# resolves, so it only moves to a checked image.
+
 on:
   workflow_dispatch: {}
-  push: {}
+  push:
+    branches: ["**"]
 
-permissions:
-  contents: read
-  packages: write
+permissions: {}
 
 jobs:
   build:
+    # the bump commit is pushed with the GITHUB_TOKEN, which starts no workflow;
+    # this skips a manual re-run on it
+    if: ${{ !startsWith(github.event.head_commit.message, 'bump:') }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ghcr.io/dataresearchcenter/datasets@${{ steps.build.outputs.digest }}
+      changed: ${{ steps.changed.outputs.names }}
     steps:
       - uses: actions/checkout@v7
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@v4
+          fetch-depth: 0
+          filter: blob:none
+      - name: Datasets changed on this branch
+        id: changed
+        if: github.ref != 'refs/heads/main'
+        run: |
+          names=$(git diff --name-only origin/main...HEAD -- datasets/ \
+            | awk -F/ 'NF > 3 {print $3}' | sort -u \
+            | while read -r name; do
+                if ls datasets/*/"$name"/config.yml > /dev/null 2>&1; then echo "$name"; fi
+              done | tr '\n' ' ')
+          echo "names=$names" >> "$GITHUB_OUTPUT"
       - name: Docker meta
         id: meta
         uses: docker/metadata-action@v6
@@ -24,26 +48,95 @@ jobs:
           images: ghcr.io/dataresearchcenter/datasets
           tags: |
             type=ref,event=branch
-            type=semver,pattern={{version}}
             type=sha
-            type=raw,value=latest
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
-        with:
-          install: true
       - name: Login to GitHub Container Registry
         uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Build and push release
+      - name: Build and push
+        id: build
         uses: docker/build-push-action@v7
         with:
           context: .
-          platforms: linux/amd64  #,linux/arm64
+          platforms: linux/amd64
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  check:
+    needs: build
+    runs-on: ubuntu-latest
+    container:
+      image: ${{ needs.build.outputs.image }}
+      options: --user root
+    steps:
+      - name: Load the scheduled datasets and import their handlers
+        working-directory: /datasets
+        run: python contrib/crawl.py check
+      - name: Same for the datasets changed on this branch
+        if: needs.build.outputs.changed != ''
+        working-directory: /datasets
+        env:
+          CHANGED: ${{ needs.build.outputs.changed }}
+        run: python contrib/crawl.py check $CHANGED
+
+  release:
+    needs: [build, check]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # one release at a time; a run whose commit is behind main fails the push
+    # and leaves the release to the next run
+    concurrency: release
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install commitizen
+        run: pip install -q "commitizen==4.20.1"
+      - name: Bump version and changelog
+        id: bump
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          month=$(date -u +%Y.%-m)
+          last=$(git tag --list "$month.*" | sort -V | tail -n 1)
+          if [ -n "$last" ]; then
+            version="$month.$(( ${last##*.} + 1 ))"
+          else
+            version="$month.0"
+          fi
+          cz bump --yes "$version"
+          git push origin "HEAD:${GITHUB_REF_NAME}" "refs/tags/$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Tag the checked image
+        env:
+          IMAGE: ${{ needs.build.outputs.image }}
+          VERSION: ${{ steps.bump.outputs.version }}
+        run: |
+          docker buildx imagetools create \
+            -t "ghcr.io/dataresearchcenter/datasets:$VERSION" \
+            -t ghcr.io/dataresearchcenter/datasets:latest \
+            "$IMAGE"
+          echo "Released \`ghcr.io/dataresearchcenter/datasets:$VERSION\` (\`$IMAGE\`)" >> "$GITHUB_STEP_SUMMARY"

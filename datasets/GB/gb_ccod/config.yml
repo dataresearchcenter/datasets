@@ -20,6 +20,9 @@ maintainer:
   url: https://dataresearchcenter.org
   logo_url: https://cdn.investigativedata.org/style/logos/darc/svg/DARC-Logo-RGB-Horizontal-Neg.svg
 
+coverage:
+  schedule: "0 0 3/17 * *"
+
 seed:
   handler: ./seed.py:handle
   uri: https://use-land-property-data.service.gov.uk/api/v1/datasets/ccod

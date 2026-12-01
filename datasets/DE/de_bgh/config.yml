@@ -18,6 +18,7 @@ maintainer:
   name: "||)·|()"
   url: https://investigativedata.io
 coverage:
+  schedule: "13 12 * * *"
   frequency: daily
 content_type: documents
 data_url: https://www.bundesgerichtshof.de/SiteGlobals/Forms/Suche/EntscheidungssucheBGH_Formular.html

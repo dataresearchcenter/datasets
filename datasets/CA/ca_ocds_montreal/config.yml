@@ -30,6 +30,7 @@ data:
 frequency: daily
 category: procurement
 coverage:
+  schedule: "30 14 * * *"
   start: '2011-08-01'
 license: https://creativecommons.org/licenses/by/4.0/
 maintainer:

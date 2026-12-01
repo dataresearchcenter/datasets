@@ -4,7 +4,7 @@ stealthy: true
 
 pipeline:
   init:
-    method: utils.operations:init
+    method: init
     handle:
       pass: seed
 
@@ -42,4 +42,4 @@ pipeline:
       store: store
 
   store:
-    method: utils.operations:store
+    method: lakehouse

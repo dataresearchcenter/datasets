@@ -26,6 +26,9 @@ git_repo: https://github.com/dataresearchcenter/datasets
 
 compression: zst
 
+coverage:
+  schedule: "13 12 * * *"
+
 extract:
   sources:
     - name: organizations

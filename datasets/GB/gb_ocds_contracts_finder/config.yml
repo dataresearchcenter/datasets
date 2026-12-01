@@ -37,6 +37,9 @@ maintainer:
 
 git_repo: https://github.com/dataresearchcenter/datasets
 
+coverage:
+  schedule: "30 14 * * *"
+
 extract:
   handler: common.ocds.extract:handle
   sources:

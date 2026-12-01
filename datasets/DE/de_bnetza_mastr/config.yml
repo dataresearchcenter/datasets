@@ -23,6 +23,9 @@ publisher:
   official: true
 
 url: https://www.marktstammdatenregister.de/MaStR/Akteur/Marktakteur/IndexOeffentlich
+coverage:
+  schedule: "0 6 * * 0"
+
 extract:
   sources:
     - uri: https://www.marktstammdatenregister.de/MaStR/Akteur/MarktakteurJson/GetOeffentlicheMarktakteure

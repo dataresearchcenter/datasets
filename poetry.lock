@@ -3133,7 +3133,7 @@ sql = ["sqlalchemy (>=2.0.36,<3.0.0)"]
 type = "git"
 url = "https://github.com/dataresearchcenter/memorious"
 reference = "HEAD"
-resolved_reference = "6dd2dfb0d967295a66e4f24117e63329094a060a"
+resolved_reference = "d5fa0cde316877fc008d36982625160956a08804"
 
 [[package]]
 name = "mmh3"
