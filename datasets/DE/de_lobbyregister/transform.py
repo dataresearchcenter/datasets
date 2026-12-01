@@ -76,47 +76,41 @@ def archive_name(proxy: E, title: str, url: str) -> str:
 
 def archive_document(
     context: TaskContext, proxy: E, url: str, title: str, folders: list[str]
-) -> None:
-    """Archive a referenced file and add what the lakehouse knows about it.
+) -> bool:
+    """Archive a referenced file and emit its `Folder`s and file entity - the
+    latter under the id of `proxy`, so both merge.
 
     Does nothing without a `LAKEHOUSE_URI` - there is nowhere to put the file
-    then, and the entity keeps its `sourceUrl` either way.
+    then, and the entity keeps its `sourceUrl` either way. Returns whether the
+    file was archived.
     """
     if not os.environ.get("LAKEHOUSE_URI"):
-        return
+        return False
     name = archive_name(proxy, title, url)
     path = "/".join([*(clean_path(f) for f in folders), name])
-    options = None
-    metadata = {}
+    options = mimetypes = None
     if url.startswith(REGISTER_URL):
         options = {"headers": COPYRIGHT_ACKNOWLEDGEMENT}
-        # the archive describes the file with a request of its own that doesn't
-        # carry these headers and would therefore describe the notice page -
-        # everything the register hosts itself is a pdf
-        metadata["mimetype"] = "application/pdf"
+        # everything the register hosts itself is a pdf, anything else is its
+        # notice page (see above) and is fetched again on the next run
+        mimetypes = ["application/pdf"]
     try:
-        file = context.fetch(
+        entities = context.fetch(
             url,
             fetch_options=options,
+            mimetypes=mimetypes,
             cache_key=proxy.id,
             id=proxy.id,
             key=path,
             name=name,
             title=title,
             sourceUrl=url,
-            **metadata,
         )
     except Exception as exc:
         context.log.warning("Cannot archive document", url=url, error=str(exc))
-        return
-    proxy.add("contentHash", file.checksum)
-    # the archive's own request is what reports the size, so it stays unknown
-    # for the files behind the notice page - better than claiming zero bytes
-    proxy.add("fileSize", file.size or None)
-    proxy.add("mimeType", file.mimetype)
-    proxy.add("parent", file.parent)
-    for folder in file.make_parents():
-        context.emit(folder)
+        return False
+    context.emit(*entities)
+    return True
 
 
 def make_document(
@@ -136,17 +130,17 @@ def make_document(
     stable than the url (which changes whenever a file is republished), so an
     updated file replaces the old one instead of piling up next to it. Where a
     `LAKEHOUSE_URI` is configured the file is archived under `folders` on top
-    of that, and the resulting checksum and folder are added to the same entity.
+    of that, and the archive describes it (checksum, name, size, folder).
     """
     proxy = context.make_entity("Document")
     proxy.id = context.make_id(role, entity.id, key or url)
     proxy.add("title", title)
     proxy.add("sourceUrl", url)
-    proxy.add("fileName", url.split("/")[-1])
-    proxy.add("mimeType", "application/pdf")
     proxy.add("date", dates)
 
-    archive_document(context, proxy, url, title, folders)
+    if not archive_document(context, proxy, url, title, folders):
+        proxy.add("fileName", url.split("/")[-1])
+        proxy.add("mimeType", "application/pdf")
     context.emit(proxy)
 
     rel = context.make_entity("Documentation")
@@ -547,14 +541,14 @@ def make_project(context: TaskContext, data: Record, org: E) -> E:
             url = matter.get("documentUrl")
             if url:
                 doc.add("sourceUrl", url)
-                doc.add("fileName", url.split("/")[-1])
-                archive_document(
+                if not archive_document(
                     context,
                     doc,
                     url,
                     join_text("Drucksache", foreign_id, "-", matter.get("title")),
                     ["Drucksachen", issuer or "Unbekannt"],
-                )
+                ):
+                    doc.add("fileName", url.split("/")[-1])
             context.emit(doc)
             rel = context.make_entity("Documentation")
             rel.id = context.make_id("matter", proxy.id, doc.id)
