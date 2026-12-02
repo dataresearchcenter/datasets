@@ -31,7 +31,6 @@ RUN --mount=type=bind,from=wheels,source=/wheels,target=/tmp/wheels \
     pip uninstall -y -q investigraph ftmq memorious4 && \
     pip install -q --no-cache-dir --no-deps /tmp/wheels/*.whl && \
     pip install -q --no-cache-dir --no-deps -r /datasets/requirements.txt && \
-    pip install -q --no-cache-dir psycopg-binary==3.3.2 && \
     pip install -q --no-cache-dir --no-deps /datasets && \
     chown -R 1000 /datasets
 
