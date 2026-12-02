@@ -2,6 +2,7 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+import re
 import uuid
 from datetime import datetime
 from typing import Any, BinaryIO, Generator, List, Optional, Union
@@ -11,26 +12,14 @@ from lxml import etree
 from pydantic import BaseModel
 
 from common.ocds.eu_ted import extractors, model
+from common.ocds.eu_ted.eforms import NOTICE_URL, parse_eform_notice
 
 # Implemented form types
 IMPLEMENTED_OLD_FORMS = ["F01", "F02", "F03"]
-IMPLEMENTED_EFORMS = [
-    "planning",
-    "competition",
-    "change",
-    "result",
-    "dir-awa-pre",
-    "cont-modif",
-]
-
-# eForms namespaces
-EFORMS_NSMAP = {
-    "cac": "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2",
-    "cbc": "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2",
-    "efac": "http://data.europa.eu/p27/eforms-ubl-extension-aggregate-components/1",
-    "efbc": "http://data.europa.eu/p27/eforms-ubl-extension-basic-components/1",
-    "efext": "http://data.europa.eu/p27/eforms-ubl-extensions/1",
-    "ext": "urn:oasis:names:specification:ubl:schema:xsd:CommonExtensionComponents-2",
+DOCUMENT_TYPES = {
+    "F01": "plannedProcurementNotice",
+    "F02": "tenderNotice",
+    "F03": "awardNotice",
 }
 
 
@@ -145,6 +134,17 @@ def ted_notice_to_ocds_releases(
         tender.title = extractors.extract_title(elem, doc_sec_trans)
         tender.description = extractors.extract_description(elem)
         tender.value = extractors.extract_value(doc_sec_forms, "tender")
+        cpvs = dict.fromkeys(
+            e.get("CODE") for e in elem.iterfind(".//CPV_CODE", elem.nsmap)
+        )
+        tender.items = [
+            {"id": c, "classification": {"scheme": "CPV", "id": c}} for c in cpvs if c
+        ]
+        notice = re.match(r"(\d{4})/S \d+-(\d+)$", doc_id)
+        if notice:
+            notice_type = DOCUMENT_TYPES[form_type]
+            url = NOTICE_URL.format(f"{notice.group(2)}-{notice.group(1)}")
+            tender.documents = [{"id": doc_id, "documentType": notice_type, "url": url}]
 
         # Process awards for F03 forms
         if form_type == "F03":
@@ -154,8 +154,8 @@ def ted_notice_to_ocds_releases(
             award_elems = doc_sec_forms.findall(
                 ".//AWARD_CONTRACT", namespaces=doc_sec_forms.nsmap
             )
-            for award_elem in award_elems:
-                award_id = str(uuid.uuid4())
+            for award_ix, award_elem in enumerate(award_elems):
+                award_id = f"{doc_id}-{elem_count}-{award_ix}"
                 award_title = extractors.extract_title(award_elem, doc_sec_trans)
                 award = model.Award(id=award_id, title=award_title)
 
@@ -180,7 +180,7 @@ def ted_notice_to_ocds_releases(
 
                     # Create contract
                     contract = model.Contract(
-                        id=str(uuid.uuid4()),
+                        id=award_id,
                         awardID=award_id,
                         title=award_title,
                         description=None,
@@ -406,71 +406,6 @@ def _generate_ocid(
         ocid_suffix = base_id
 
     return ocid_prefix + str(uuid.uuid5(uuid.NAMESPACE_URL, ocid_suffix))
-
-
-def parse_eform_notice(root: etree._Element) -> Generator[BaseModel, None, None]:
-    """
-    Parse an eForms notice (new format) and return OCDS releases.
-
-    :param root: Root element of the eForms XML
-    :return: Generator of OCDS releases
-    """
-    # Check for eForm type
-    eform_type_elem = root.find(".//cbc:NoticeTypeCode", EFORMS_NSMAP)
-    if eform_type_elem is None:
-        return
-
-    eform_type = eform_type_elem.get("listName")
-
-    # Only process implemented eForms
-    if eform_type not in IMPLEMENTED_EFORMS:
-        return
-
-    try:
-        # Extract basic notice information
-        doc_id_elem = root.find(".//efbc:NoticePublicationID", EFORMS_NSMAP)
-        if doc_id_elem is None:
-            return
-        doc_id = doc_id_elem.text
-
-        date_elem = root.find(".//cbc:IssueDate", EFORMS_NSMAP)
-        if date_elem is None:
-            return
-
-        date_str = date_elem.text
-        # Remove timezone part if present
-        if date_str.endswith("Z"):
-            date_str = date_str[:-1]
-        elif "+" in date_str:
-            date_str = date_str.split("+")[0]
-        elif "-" in date_str and date_str.count("-") > 2:
-            date_str = date_str.rsplit("-", 1)[0]
-
-        pub_date = datetime.strptime(date_str, "%Y-%m-%d")
-
-        # Create basic release
-        ocid = "ocds-jyvdv7-" + str(uuid.uuid5(uuid.NAMESPACE_URL, doc_id))
-        release = model.Release(
-            ocid=ocid,
-            id=str(uuid.uuid5(uuid.NAMESPACE_URL, doc_id)),
-            date=pub_date,
-            tag=[model.Tag.tender],
-            initiationType=model.InitiationType.tender,
-        )
-
-        # Extract title and description
-        title_elem = root.find(".//cac:ProcurementProject/cbc:Name", EFORMS_NSMAP)
-        if title_elem is not None:
-            release.tender = model.Tender(
-                id=str(uuid.uuid4()),
-                title=title_elem.text,
-            )
-
-        yield release
-
-    except Exception:
-        # If parsing fails, skip this notice silently
-        return
 
 
 def parse_ted_notice(

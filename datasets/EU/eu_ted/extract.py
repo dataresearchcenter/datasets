@@ -3,7 +3,6 @@ import logging
 import tarfile
 from typing import BinaryIO, Generator
 
-from anystore.exceptions import DoesNotExist
 from investigraph.model import SourceContext as C
 from investigraph.types import RecordGenerator
 
@@ -22,25 +21,22 @@ def _xml_members_from_tar(
     Each XML member is buffered into a BytesIO to avoid truncation
     issues when reading from a remote gzip stream.
     """
-    try:
-        for member in tar:
-            if not member.isfile():
-                continue
-            try:
-                if member.name.endswith(".xml"):
-                    fh = tar.extractfile(member)
-                    if fh is not None:
-                        yield member.name, io.BytesIO(fh.read())
-                elif member.name.endswith(".tar.gz"):
-                    inner_fh = tar.extractfile(member)
-                    if inner_fh is not None:
-                        with tarfile.open(fileobj=inner_fh, mode="r:gz") as inner_tar:
-                            yield from _xml_members_from_tar(inner_tar)
-            except (EOFError, tarfile.ReadError) as e:
-                log.warning("Failed to read tar member %s: %s", member.name, e)
-                continue
-    except (EOFError, tarfile.ReadError) as e:
-        log.warning("Truncated archive, yielding what was read: %s", e)
+    for member in tar:
+        if not member.isfile():
+            continue
+        try:
+            if member.name.endswith(".xml"):
+                fh = tar.extractfile(member)
+                if fh is not None:
+                    yield member.name, io.BytesIO(fh.read())
+            elif member.name.endswith(".tar.gz"):
+                inner_fh = tar.extractfile(member)
+                if inner_fh is not None:
+                    with tarfile.open(fileobj=inner_fh, mode="r:gz") as inner_tar:
+                        yield from _xml_members_from_tar(inner_tar)
+        except (EOFError, tarfile.ReadError) as e:
+            log.warning("Failed to read tar member %s: %s", member.name, e)
+            continue
 
 
 def handle(ctx: C, *args, **kwargs) -> RecordGenerator:
@@ -53,13 +49,6 @@ def handle(ctx: C, *args, **kwargs) -> RecordGenerator:
     - New format: Archive contains nested .tar.gz files
     """
     ctx.log.info("Processing TED archive", uri=ctx.source.uri)
-
-    try:
-        ctx.source.info()
-    except (DoesNotExist, FileNotFoundError):
-        ctx.log.warning("Source does not exist", uri=ctx.source.uri)
-        return
-
     processed = 0
     total_releases = 0
 
@@ -88,12 +77,15 @@ def handle(ctx: C, *args, **kwargs) -> RecordGenerator:
                         )
                         continue
     except Exception as e:
+        # not published yet, throttled or interrupted: try it again next run
+        ctx.extract_tag = None
         ctx.log.warning(
-            "Archive stream interrupted, yielding what was read",
+            "Archive not read completely, trying it again next run",
             uri=ctx.source.uri,
             error=str(e),
             processed=processed,
         )
+        return
 
     ctx.log.info(
         f"Completed processing {processed} XML files from archive",

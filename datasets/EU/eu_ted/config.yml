@@ -44,6 +44,8 @@ seed:
 
 extract:
   handler: ./extract.py:handle
+  # TED throttles hard and packages don't change: skip them by url alone
+  incremental_key: uri
 
 transform:
   handler: common.ocds.transform:handle
