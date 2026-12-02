@@ -58,6 +58,14 @@ Run manually:
 pre-commit run --all-files
 ```
 
+## Conventions
+
+- Keep docstrings, comments and docs short, only the essentials; the audience is developers. No reasoning essays. Inline comments only where the code would surprise otherwise.
+- No section banners (`# --- ... ---`) in code or tests: a comment explains surprising code, it doesn't divide a file.
+- Never use em-dashes (`—`) in prose (docstrings, comments, docs, commit messages, PR text). Use a normal hyphen (`-`) or restructure the sentence.
+- Import at module top level. Use a function-local import only to break a genuine circular dependency; a type-only import belongs under `if TYPE_CHECKING:`.
+- `__init__.py` files only re-export (imports, `__all__`), never logic: put the code in a module and import it from there.
+
 ## Commands
 
 ```bash
