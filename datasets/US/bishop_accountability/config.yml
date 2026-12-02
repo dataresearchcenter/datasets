@@ -22,7 +22,7 @@ content_type: documents
 
 pipeline:
   init:
-    method: utils.operations:init
+    method: init
     handle:
       pass: seed
 
@@ -30,11 +30,6 @@ pipeline:
     method: seed
     params:
       url: https://www.bishop-accountability.org
-    handle:
-      pass: cached_emit
-
-  cached_emit:
-    method: utils.operations:cached_emit
     handle:
       pass: fetch
 
@@ -59,7 +54,7 @@ pipeline:
           - mime_group: images
     handle:
       store: store
-      fetch: cached_emit
+      fetch: fetch
 
   store:
-    method: utils.operations:store
+    method: lakehouse

@@ -19,6 +19,7 @@ maintainer:
   name: "||)·|()"
   url: https://investigativedata.io
 coverage:
+  schedule: "13 12 * * *"
   frequency: daily
 content_type: documents
 

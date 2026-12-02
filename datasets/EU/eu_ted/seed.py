@@ -17,13 +17,18 @@ Environment variables:
 """
 
 import os
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from typing import Generator
 
 from investigraph.model import DatasetContext, Source
 
-# ~22 business days per month (safe upper bound incl. padding for edge cases)
-ISSUES_PER_MONTH = 23
+
+def _weekdays(today: date) -> int:
+    """OJ S appears Monday to Friday (not on EU holidays), so there are at most
+    as many issues as weekdays so far this year."""
+    first = date(today.year, 1, 1)
+    days = (first + timedelta(n) for n in range((today - first).days + 1))
+    return sum(day.weekday() < 5 for day in days)
 
 
 def _monthly_sources(year: int) -> list[Source]:
@@ -47,8 +52,7 @@ def _monthly_sources(year: int) -> list[Source]:
 
 def _daily_sources(year: int) -> list[Source]:
     """Generate daily Source objects for the current year."""
-    now = datetime.now()
-    max_issue = now.month * ISSUES_PER_MONTH
+    max_issue = _weekdays(date.today())
     sources = []
     for issue in range(1, max_issue + 1):
         oj_number = f"{year}{issue:05d}"

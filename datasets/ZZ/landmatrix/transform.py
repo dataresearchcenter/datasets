@@ -31,7 +31,7 @@ from investigraph.model import SourceContext, TaskContext
 from investigraph.types import Record
 from investigraph.util import join_text
 
-from datasets.ZZ.landmatrix.choices import (
+from common.landmatrix.choices import (
     ANIMALS,
     CARBON_SEQUESTRATION,
     CROPS,
@@ -457,7 +457,7 @@ def parse_legacy_datasource(ctx: TaskContext, record: Record) -> None:
     contact = " · ".join(p for p in (record["Email"], record["Phone"]) if p)
     notes = [record["Comment on data source"], f"Contact: {contact}" if contact else ""]
     try:
-        file = ctx.fetch(
+        *folders, document = ctx.fetch(
             remote,
             cache_key=make_data_checksum(remote),
             key=f"Data sources/Land deal #{deal}/{datasource_filename(record)}",
@@ -473,9 +473,7 @@ def parse_legacy_datasource(ctx: TaskContext, record: Record) -> None:
         ctx.log.warning("Cannot archive data source", url=remote, error=str(exc))
         return
 
-    document = file.to_entity()
-    ctx.emit(*file.make_parents())
-    ctx.emit(document)
+    ctx.emit(*folders, document)
 
     proxy = ctx.make_entity("Documentation")
     proxy.id = nested_id(ctx, "documentation", deal, record["ID"])

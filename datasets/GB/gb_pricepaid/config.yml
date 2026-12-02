@@ -16,6 +16,9 @@ maintainer:
   url: https://dataresearchcenter.org
   logo_url: https://cdn.investigativedata.org/style/logos/darc/svg/DARC-Logo-RGB-Horizontal-Neg.svg
 
+coverage:
+  schedule: "0 0 3/17 * *"
+
 extract:
   sources:
     - uri: http://prod.publicdata.landregistry.gov.uk.s3-website-eu-west-1.amazonaws.com/pp-monthly-update-new-version.csv

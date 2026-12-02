@@ -51,11 +51,6 @@ pipeline:
                 - mime_group: assets
                 - mime_group: images
     handle:
-      pass: cached_emit
-
-  cached_emit:
-    method: utils.operations:cached_emit
-    handle:
       pass: parse
 
   parse:
@@ -70,11 +65,9 @@ pipeline:
       fetch: fetch
 
   store:
-    method: directory
-
-leakrfc:
-  uri: s3://investigativecommons/usrtk_monsanto_papers
-  public_url: https://data.investigativecommons.org/usrtk_monsanto_papers/{{ key }}
-  sync:
-    memorious:
-      key_template: "{{ title }}/{{ url.split('/')[-1].replace('-', ' ') }}"
+    method: lakehouse
+    params:
+      compute_path:
+        method: template
+        params:
+          template: "{{ title }}/{{ url.split('/')[-1].replace('-', ' ') }}"

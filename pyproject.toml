@@ -23,17 +23,17 @@ dependencies = [
     "plyvel (>=1.5.1,<2.0.0)",
     "ijson (>=3.4.0,<4.0.0)",
     "beautifulsoup4 (>=4.13.4,<5.0.0)",
-    "followthemoney (>=4.10.2,<5.0.0)",
+    "followthemoney (>=4.11.3,<5.0.0)",
     "pygit2 (>=1.18.0,<2.0.0)",
     "ftfy (>=6.3.1,<7.0.0)",
     "lzip (>=1.2.0,<2.0.0)",
     "pycountry (>=24.6.1,<25.0.0)",
     "memorious4 @ git+https://github.com/dataresearchcenter/memorious",
     "investigraph @ git+https://github.com/dataresearchcenter/investigraph-etl.git",
-    "ftm-lakehouse (>=0.7.1,<0.8.0)",
-    "anystore (>=1.3.1,<2.0.0)",
-    "ftmq (>=5.0.0,<6.0.0)",
-    "python-calamine (>=0.8.2,<1.0.0)",
+    "ftm-lakehouse @ git+https://github.com/openaleph/ftm-lakehouse.git",
+    "anystore @ git+https://github.com/dataresearchcenter/anystore.git",
+    "ftmq (>=5.3.3,<6.0.0)",
+    "python-calamine (>=0.10.0,<0.11.0)",
 ]
 
 [project.urls]
@@ -67,9 +67,6 @@ push = true
 [tool.bumpver.file_patterns]
 "pyproject.toml" = ['current_version = "{version}"', 'version = "{version}"']
 "README.md" = ["{version}"]
-
-[tool.poetry.requires-plugins]
-poetry-plugin-export = ">=1.8"
 
 [tool.poetry.group.dev.dependencies]
 ipython = "^9.3.0"

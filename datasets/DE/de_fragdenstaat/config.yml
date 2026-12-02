@@ -3,6 +3,7 @@ title: "[FragDenStaat] Dokumente (Antworten auf IFG-Anfragen)"
 prefix: de-fds
 category: library
 coverage:
+  schedule: "0 6 * * 0"
   frequency: daily
 publisher:
   name: FragDenStaat.de
@@ -34,6 +35,11 @@ pipeline:
 
   fetch:
     method: fetch
+    params:
+      rules:
+        # files no longer public redirect to the login page
+        not:
+          mime_type: text/html
     handle:
       pass: store
 

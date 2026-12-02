@@ -44,6 +44,9 @@ maintainer:
   logo_url: https://cdn.investigativedata.org/style/logos/darc/svg/DARC-Logo-RGB-Horizontal-Neg.svg
 git_repo: https://github.com/dataresearchcenter/datasets
 
+coverage:
+  schedule: "13 12 * * *"
+
 # One source per section of https://ec.europa.eu/transparency-initiative/meetings/.
 # The handler walks each section table to its hosts, and takes the rows from the
 # xlsx export every host detail page links to. The commissioners section covers

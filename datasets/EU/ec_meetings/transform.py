@@ -167,7 +167,7 @@ def make_documentation(
     for ix, url in enumerate(record.get("minutes") or []):
         path = key if not ix else key.replace(".pdf", f" ({ix + 1}).pdf")
         try:
-            file = ctx.fetch(
+            *folders, document = ctx.fetch(
                 url,
                 cache_key=make_entity_id(url),
                 key=path,
@@ -178,8 +178,7 @@ def make_documentation(
         except Exception as exc:
             ctx.log.warning("Cannot archive minutes", url=url, error=str(exc))
             continue
-        document = file.to_entity()
-        yield from file.make_parents()
+        yield from folders
         yield document
 
         proxy = ctx.make_entity(

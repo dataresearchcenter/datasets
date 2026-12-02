@@ -6,7 +6,8 @@ Use it by calling handle() with an investigraph context.
 """
 
 import logging
-from banal import is_mapping, ensure_list
+
+from banal import ensure_list, is_mapping
 from investigraph.helpers.addresses import make_address
 
 log = logging.getLogger(__name__)
@@ -27,6 +28,7 @@ DEFAULT_IDENTIFIER_PROP = "registrationNumber"
 # Field name mappings for flexible extraction
 NAME_FIELDS = ["name", "legalName", "entityName", "businessName", "title"]
 DESCRIPTION_FIELDS = ["description", "summary"]
+NOTICE_TYPES = {"plannedProcurementNotice", "tenderNotice", "awardNotice"}
 
 
 def clean_date(date):
@@ -73,7 +75,8 @@ def make_organization(ctx, party_data):
     """Create an Organization entity from OCDS party data.
 
     Returns:
-        Tuple of (organization entity, identification entity or None, address entity or None, contact entity or None, representation entity or None)
+        Tuple of (organization entity, identification entity or None, address
+            entity or None, contact entity or None, representation entity or None)
     """
     if not is_mapping(party_data):
         return None, None, None, None, None
@@ -218,6 +221,11 @@ def make_call_for_tenders(ctx, ocid, tender_data, buyer_entity):
     # Add submission URL
     cft.add("sourceUrl", tender_data.get("submissionMethodDetails"))
 
+    # Add the links to the published notices
+    for document in ensure_list(tender_data.get("documents")):
+        if is_mapping(document) and document.get("documentType") in NOTICE_TYPES:
+            cft.add("publisherUrl", document.get("url"))
+
     # Add dates from tender period
     tender_period = tender_data.get("tenderPeriod", {})
     if is_mapping(tender_period):
@@ -283,6 +291,8 @@ def make_contract_award(
     award.add("summary", description)
     award.add("date", clean_date(award_data.get("date") or award_data.get("awardDate")))
     award.add("status", award_data.get("status"))
+    award.add("lotNumber", award_data.get("relatedLots"))
+    award.add("decisionReason", award_data.get("decisionReason"))
 
     # Add value
     value_data = award_data.get("value", {})

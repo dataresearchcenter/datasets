@@ -19,6 +19,7 @@ description: |
   and links to the parent development project.
 
 coverage:
+  schedule: "0 6 * * 1"
   start: "2017"
   countries:
     - zz

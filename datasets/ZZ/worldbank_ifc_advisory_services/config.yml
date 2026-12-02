@@ -19,6 +19,7 @@ description: |
   Data is updated daily and covers projects from inception to present.
 
 coverage:
+  schedule: "0 6 * * 1"
   start: "2001"
   countries:
     - zz  # International

@@ -45,6 +45,7 @@ content_type: mixed
 license: https://commission.europa.eu/legal-notice_en#copyright-notice
 
 coverage:
+  schedule: "13 12 * * *"
   start: "2022-10-01"
   frequency: daily
 

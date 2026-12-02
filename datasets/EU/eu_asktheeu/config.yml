@@ -23,7 +23,7 @@ data_url: https://www.asktheeu.org/en/list/all
 
 pipeline:
   init:
-    method: utils.operations:init
+    method: init
     handle:
       pass: seed
 
@@ -31,11 +31,6 @@ pipeline:
     method: seed
     params:
       url: https://www.asktheeu.org/en/search/status:successful
-    handle:
-      pass: fetch
-
-  cached_emit:
-    method: utils.operations:cached_emit
     handle:
       pass: fetch
 
@@ -65,7 +60,7 @@ pipeline:
               - mime_group: documents
     handle:
       store: store
-      fetch: cached_emit
+      fetch: fetch
 
   store:
-    method: utils.operations:store
+    method: lakehouse

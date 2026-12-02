@@ -13,11 +13,10 @@ jobs:
       run:
         working-directory: /datasets
     env:
-      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-      FSSPEC_S3_ENDPOINT_URL: ${{ secrets.FSSPEC_S3_ENDPOINT_URL }}
+      PUTFS_API_KEY: ${{ secrets.PUTFS_API_KEY }}
+      PUTFS_API_SECRET: ${{ secrets.PUTFS_API_SECRET }}
+      SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+      SENTRY_ENVIRONMENT: datasets
     steps:
       - name: Update the catalog
         run: "make publish"
-      - name: Notify success
-        run: "anystore io -i ${{ secrets.DATASETS_CATALOG_HEARTBEAT }}"

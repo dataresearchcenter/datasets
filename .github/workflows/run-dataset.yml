@@ -1,0 +1,55 @@
+name: run-dataset
+
+# Run one dataset in a given image: crawl with investigraph or memorious, then
+# `ftm-lakehouse make` (see Makefile). Called by the crawl workflow.
+
+on:
+  workflow_call:
+    inputs:
+      dataset:
+        required: true
+        type: string
+      runner:
+        description: investigraph or memorious
+        required: true
+        type: string
+      image:
+        description: Image to run in, pinned by digest or version
+        required: true
+        type: string
+      runs_on:
+        required: false
+        type: string
+        default: ubuntu-latest
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    name: ${{ inputs.dataset }}
+    runs-on: ${{ inputs.runs_on }}
+    # never two runs of one dataset at once
+    concurrency:
+      group: dataset-${{ inputs.dataset }}
+    container: ${{ inputs.image }}
+    env:
+      HOME: /home/1000
+      LAKEHOUSE_URI: ${{ secrets.LAKEHOUSE_URI }}
+      # the lakehouse api authenticates with the putfs credentials
+      LAKEHOUSE_API_KEY: ${{ secrets.PUTFS_API_KEY }}
+      LAKEHOUSE_API_SECRET: ${{ secrets.PUTFS_API_SECRET }}
+      PUTFS_API_KEY: ${{ secrets.PUTFS_API_KEY }}
+      PUTFS_API_SECRET: ${{ secrets.PUTFS_API_SECRET }}
+      GB_OCOD_KEY: ${{ secrets.GB_OCOD_KEY }}
+      # error reporting, once the image has anystore with the `sentry` extra
+      SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+      SENTRY_ENVIRONMENT: datasets
+      SENTRY_RELEASE: ${{ inputs.image }}
+    steps:
+      - name: Run ${{ inputs.runner }} for ${{ inputs.dataset }}
+        working-directory: /datasets
+        env:
+          RUNNER: ${{ inputs.runner }}
+          DATASET: ${{ inputs.dataset }}
+        run: make "$RUNNER" "dataset=$DATASET" DATASETS_DIR=.

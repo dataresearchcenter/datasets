@@ -19,6 +19,7 @@ description: |
   operations), not development project procurement.
 
 coverage:
+  schedule: "0 6 * * 1"
   start: "2015"
   countries:
     - zz

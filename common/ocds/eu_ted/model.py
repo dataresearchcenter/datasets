@@ -130,6 +130,7 @@ class Tender(BaseModel):
     submissionMethod: Optional[List[str]] = None
     submissionMethodDetails: Optional[str] = None
     tenderPeriod: Optional[Any] = None
+    items: Optional[List[Any]] = None
     documents: Optional[List[Any]] = None
     milestones: Optional[List[Any]] = None
     amendments: Optional[List[Any]] = None
@@ -149,6 +150,9 @@ class Award(BaseModel):
     contractPeriod: Optional[Any] = None
     documents: Optional[List[Any]] = None
     amendments: Optional[List[Any]] = None
+    relatedLots: Optional[List[str]] = None
+    # Extension for internal use (not part of OCDS spec)
+    decisionReason: Optional[str] = None
 
 
 class Contract(BaseModel):

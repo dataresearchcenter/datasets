@@ -39,3 +39,8 @@ repos:
     hooks:
       - id: poetry-export
         args: ["--without-hashes", "-o", "requirements.txt"]
+
+  - repo: https://github.com/commitizen-tools/commitizen
+    rev: v4.20.1
+    hooks:
+      - id: commitizen

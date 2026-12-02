@@ -1,0 +1,66 @@
+name: crawl
+
+# Hourly: run the datasets whose `coverage.schedule` (cron, UTC, in their
+# config.yml) fires in this hour, all in the released image `latest` resolves
+# to now. A dataset can freeze itself to an image with `deploy.image`.
+
+on:
+  schedule:
+    - cron: "5 * * * *"
+  workflow_dispatch:
+    inputs:
+      datasets:
+        description: "Dataset names or patterns, space separated (e.g. `de_bgh *_ocds_*`). Empty: the datasets due this hour"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    outputs:
+      image: ${{ steps.resolve.outputs.image }}
+    steps:
+      - name: Resolve `latest` to its digest
+        id: resolve
+        run: |
+          set -euo pipefail
+          digest=$(docker buildx imagetools inspect ghcr.io/dataresearchcenter/datasets:latest --format '{{json .Manifest}}' | jq -r .digest)
+          echo "image=ghcr.io/dataresearchcenter/datasets@$digest" >> "$GITHUB_OUTPUT"
+
+  plan:
+    needs: image
+    runs-on: ubuntu-latest
+    container:
+      image: ${{ needs.image.outputs.image }}
+      options: --user root
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - name: Plan the datasets to run
+        id: plan
+        working-directory: /datasets
+        env:
+          IMAGE: ${{ needs.image.outputs.image }}
+          DATASETS: ${{ inputs.datasets }}
+        # DATASETS unquoted: split into names, globs stay unexpanded (noglob)
+        run: |
+          set -f
+          python contrib/crawl.py plan --image "$IMAGE" $DATASETS >> "$GITHUB_OUTPUT"
+
+  run:
+    needs: plan
+    if: needs.plan.outputs.matrix != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    uses: ./.github/workflows/run-dataset.yml
+    with:
+      dataset: ${{ matrix.dataset }}
+      runner: ${{ matrix.runner }}
+      image: ${{ matrix.image }}
+      runs_on: ${{ matrix.runs_on }}
+    secrets: inherit
