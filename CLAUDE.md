@@ -43,6 +43,9 @@ Reusable extraction/transform logic shared across datasets:
 - `common/ocds/` - Open Contracting Data Standard: streams gzip JSON lines, transforms to FTM entities. Used by 100+ procurement datasets.
 - `common/cordis/` - EU Horizon/H2020 research program utilities.
 - `common/worldbank/` - World Bank data extraction.
+- `common/landmatrix/` - Land Matrix code to label lookups.
+
+A dataset's own modules can't import each other: investigraph loads handler files outside any package, and the image flattens `datasets/<CC>/<name>/` to `/datasets/<name>/`, so `from datasets.<CC>.<name>.x import ...` (what the absolufy-imports hook makes of `from .x import ...`) only works in a checkout. Put such code in `common/`.
 
 ### Catalogs (`catalogs/`)
 

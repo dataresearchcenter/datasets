@@ -31,7 +31,7 @@ from investigraph.model import SourceContext, TaskContext
 from investigraph.types import Record
 from investigraph.util import join_text
 
-from datasets.ZZ.landmatrix.choices import (
+from common.landmatrix.choices import (
     ANIMALS,
     CARBON_SEQUESTRATION,
     CROPS,
