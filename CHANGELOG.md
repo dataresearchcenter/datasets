@@ -1,1 +1,18 @@
 # Changelog
+
+## 2026.12.0 (2026-12-02)
+
+### Feat
+
+- **eu_ted**: apply new eform parsing
+- **eu**: improve cordis and fts, add fts 2025
+
+### Fix
+
+- **landmatrix**: move choices to common module
+- **de_fds_collections**: add missing operations.py
+- **cordis**: clean malformatted csv cells better
+- **bundestag**: rate limit and load balance runs
+- **landmatrix**: emit file entities
+- **ec_meetings**: emit file entities
+- **de_lobbyregister**: emit file entities, pdf mimetype guard
