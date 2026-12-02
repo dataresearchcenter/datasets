@@ -1,11 +1,25 @@
 from followthemoney import EntityProxy
 from ftmq.util import make_fingerprint_id
 from investigraph.model import SourceContext
-from investigraph.types import RecordGenerator, Record
+from investigraph.types import Record, RecordGenerator
 from investigraph.util import clean_name as n
-from investigraph.util import make_data_checksum
+from investigraph.util import join_text, make_data_checksum
 from investigraph.util import make_fingerprint as fp
-from investigraph.util import join_text, make_string_id
+from investigraph.util import make_string_id
+
+from common.names import parse_name
+
+# "Public Bodies" and "Third States" until 2024, split up since 2025
+PUBLIC_BODIES = {
+    "public bodies",
+    "third states",
+    "other public bodies",
+    "member states",
+    "ministries - member states",
+    "ministries - third states",
+    "regions-provinces member states",
+    "regions-provinces third states",
+}
 
 
 def make_address(ctx: SourceContext, record: Record) -> EntityProxy:
@@ -28,9 +42,17 @@ def make_project(ctx: SourceContext, record: Record) -> EntityProxy | None:
     proxy = ctx.make_entity("Project")
     ident = record.pop("project_identifier")
     name = record.pop("project_name")
+    project_id = record.pop("project_id", "")  # since 2025
+    acronym = record.pop("project_acronym", "")
     if "Information is not available" in (name, ident):
         return
-    if n(ident):
+    if project_id and not project_id.startswith("N/A"):
+        # subjects like "ACTION GRANT" are shared by many projects
+        proxy.id = ctx.make_slug("project", project_id)
+        proxy.add("projectId", project_id)
+        proxy.add("name", join_text(acronym, ident, sep=" - "))
+        proxy.add("weakAlias", acronym)
+    elif n(ident):
         proxy.id = ctx.make_slug("project", make_string_id(ident))
         proxy.add("name", ident)
     elif n(name):
@@ -39,6 +61,7 @@ def make_project(ctx: SourceContext, record: Record) -> EntityProxy | None:
     else:
         return
 
+    proxy.add("sourceUrl", ctx.source.uri)
     proxy.add("startDate", record["project_startDate"])
     proxy.add("endDate", record["project_endDate"])
     proxy.add("date", record["date"])
@@ -56,13 +79,16 @@ def make_payer(ctx: SourceContext, record: Record) -> EntityProxy | None:
         return proxy
 
 
-def make_payment(ctx: SourceContext, record: Record, beneficiary: EntityProxy) -> EntityProxy:
+def make_payment(
+    ctx: SourceContext, record: Record, beneficiary: EntityProxy
+) -> EntityProxy:
     proxy = ctx.make_entity("Payment")
     proxy.id = ctx.make_id("payment", beneficiary.id, make_data_checksum(record))
     amount = record.pop("payment_amount")
     proxy.add("amountEur", amount)
     proxy.add("amount", amount)
     proxy.add("currency", "EUR")
+    proxy.add("sourceUrl", ctx.source.uri)
     proxy.add("startDate", record["project_startDate"])
     proxy.add("endDate", record["project_endDate"])
     proxy.add("date", record["date"])
@@ -81,6 +107,7 @@ def make_project_participation(
     proxy.id = ctx.make_id(project.id, participant.id)
     proxy.add("participant", participant)
     proxy.add("project", project)
+    proxy.add("sourceUrl", ctx.source.uri)
     proxy.add("startDate", project.first("startDate"))
     proxy.add("endDate", project.first("endDate"))
     if role is None:
@@ -103,9 +130,7 @@ def make_beneficiary(ctx: SourceContext, record: Record) -> EntityProxy:
         proxy.id = ctx.make_slug("person", make_data_checksum(record))
     elif beneficiary_type.lower() == "private companies":
         proxy = ctx.make_entity("Company")
-    elif beneficiary_type.lower() == "public bodies":
-        proxy = ctx.make_entity("PublicBody")
-    elif beneficiary_type.lower() == "third states":
+    elif beneficiary_type.lower() in PUBLIC_BODIES:
         proxy = ctx.make_entity("PublicBody")
     elif (
         "agencies" in beneficiary_type.lower()
@@ -123,12 +148,19 @@ def make_beneficiary(ctx: SourceContext, record: Record) -> EntityProxy:
         proxy.id = ctx.make_slug(ident.upper())
         proxy.add("vatCode", ident)
 
+    # the ids above use the original name, so they stay stable
+    names, weak_aliases = parse_name(name)
     proxy.add("legalForm", beneficiary_type)
-    proxy.add("name", name)
+    proxy.add("name", names)
+    proxy.add("weakAlias", weak_aliases)
     return proxy
 
 
 def handle(ctx: SourceContext, record: Record, ix: int) -> RecordGenerator:
+    # keep the payments to redacted beneficiaries
+    if record["beneficiary_name"] == "*****":
+        checksum = make_data_checksum(record)
+        record["beneficiary_name"] = f"REDACTED_{checksum[:12]}"
     # exclude empty beneficiary names
     if fp(record["beneficiary_name"]):
         beneficiary = make_beneficiary(ctx, record)
