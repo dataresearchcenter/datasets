@@ -68,5 +68,5 @@ ENV HOME=/home/1000
 
 ENV MEMORIOUS_HTTP_TIMEOUT=3600
 ENV MEMORIOUS_MAX_RUNTIME=18000
-ENV LAKEHOUSE_URI=https://data.openaleph.org
-ENV LAKEHOUSE_PUBLIC_URL_PREFIX="https://data.openaleph.org/{{ dataset }}"
+ENV LAKEHOUSE_URI=https://public.darc.host
+ENV LAKEHOUSE_PUBLIC_URL_PREFIX="https://public.darc.host/{{ dataset }}"

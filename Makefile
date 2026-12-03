@@ -1,6 +1,6 @@
 CATALOG_NAMES := opensanctions worldbank investigraph-eu reference-dach index
 CATALOGS := $(CATALOG_NAMES:%=catalogs/%.json)
-LAKEHOUSE_URI := https://data.openaleph.org
+LAKEHOUSE_URI := https://public.darc.host
 DATASETS_DIR ?= ./datasets
 CONCURRENCY ?= 2
 
