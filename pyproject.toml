@@ -1,6 +1,6 @@
 [project]
 name = "datasets"
-version = "2026.12.1"
+version = "2026.12.2"
 description = "DARC Data Library"
 authors = [
     { name = "Alexandra Ștefănescu", email = "alex@dataresearchcenter.org" },

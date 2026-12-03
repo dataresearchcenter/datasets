@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026.12.2 (2026-12-03)
+
+### Fix
+
+- use correct data store uri
+
 ## 2026.12.1 (2026-12-03)
 
 ### Fix
