@@ -79,6 +79,9 @@ jobs:
       - name: Load the scheduled datasets and import their handlers
         working-directory: /datasets
         run: python contrib/crawl.py check
+      - name: The crawl runs datasets with make (dry run)
+        working-directory: /datasets
+        run: make -n investigraph memorious dataset=check DATASETS_DIR=.
       - name: Same for the datasets changed on this branch
         if: needs.build.outputs.changed != ''
         working-directory: /datasets

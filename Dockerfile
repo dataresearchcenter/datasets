@@ -25,7 +25,7 @@ COPY common /datasets/common
 # Create required structure and install
 RUN --mount=type=bind,from=wheels,source=/wheels,target=/tmp/wheels \
     apt-get -qq update && \
-    apt-get install -qq -y --no-install-recommends libleveldb1d && \
+    apt-get install -qq -y --no-install-recommends libleveldb1d make && \
     rm -rf /var/lib/apt/lists/* && \
     mkdir -p /datasets/datasets && \
     pip uninstall -y -q investigraph ftmq memorious4 && \
