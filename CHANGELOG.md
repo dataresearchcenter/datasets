@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026.12.1 (2026-12-03)
+
+### Fix
+
+- **docker**: install make and check it
+
 ## 2026.12.0 (2026-12-02)
 
 ### Feat
