@@ -23,6 +23,10 @@ publisher:
   official: true
 
 url: https://www.marktstammdatenregister.de/MaStR/Akteur/Marktakteur/IndexOeffentlich
+maintainer:
+  name: Data and Research Center
+  url: https://dataresearchcenter.org
+  logo_url: https://darcdn.et/style/logos/darc/svg/DARC-Logo-RGB-Horizontal-Neg.svg
 coverage:
   schedule: "0 6 * * 0"
 

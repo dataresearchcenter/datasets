@@ -4,15 +4,10 @@ publisher:
   name: European Commission
   url: https://webgate.ec.europa.eu/competition/transparency/public
 maintainer:
-  name: DARC
+  name: Data and Research Center
   url: https://dataresearchcenter.org
-  logo_url: https://cdn.investigativedata.org/style/logos/darc/svg/DARC-Logo-RGB-Horizontal-Neg.svg
+  logo_url: https://darcdn.et/style/logos/darc/svg/DARC-Logo-RGB-Horizontal-Neg.svg
 git_repo: https://github.com/dataresearchcenter/datasets
-
-resources:
-  - name: entities.ftm.json
-    url: https://data.ftm.store/eu_stateaid/entities.ftm.json
-    mime_type: application/json+ftm
 
 extract:
   sources:

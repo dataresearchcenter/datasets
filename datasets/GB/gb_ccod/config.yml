@@ -16,9 +16,9 @@ publisher:
     created in 1862 to register the ownership of land and property in England and Wales.
   url: https://use-land-property-data.service.gov.uk/datasets/ccod
 maintainer:
-  name: DARC
+  name: Data and Research Center
   url: https://dataresearchcenter.org
-  logo_url: https://cdn.investigativedata.org/style/logos/darc/svg/DARC-Logo-RGB-Horizontal-Neg.svg
+  logo_url: https://darcdn.et/style/logos/darc/svg/DARC-Logo-RGB-Horizontal-Neg.svg
 
 coverage:
   schedule: "0 0 3/17 * *"

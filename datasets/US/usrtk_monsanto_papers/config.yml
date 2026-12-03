@@ -21,8 +21,9 @@ publisher:
   country: us
   url: https://usrtk.org
 maintainer:
-  name: "||)·|()"
-  url: https://investigativedata.io
+  name: Data and Research Center
+  url: https://dataresearchcenter.org
+  logo_url: https://darcdn.et/style/logos/darc/svg/DARC-Logo-RGB-Horizontal-Neg.svg
 content_type: documents
 info_url: https://usrtk.org/monsanto-papers/
 data_url: https://usrtk.org/monsanto-papers/federal-court/

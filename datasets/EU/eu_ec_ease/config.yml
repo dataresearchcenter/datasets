@@ -58,8 +58,9 @@ tags:
   - european commission
 
 maintainer:
-  name: DARC
+  name: Data and Research Center
   url: https://dataresearchcenter.org
+  logo_url: https://darcdn.et/style/logos/darc/svg/DARC-Logo-RGB-Horizontal-Neg.svg
 
 pipeline:
   init:

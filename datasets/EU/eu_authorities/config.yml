@@ -4,10 +4,6 @@ prefix: eu-authorities
 country: eu
 summary: |
   A spreadsheet file listing every body in AsktheEU.org is available
-resources:
-  - name: entities.ftm.json
-    url: https://data.ftm.store/eu_authorities/entities.ftm.json
-    mime_type: application/json+ftm
 publisher:
   name: AsktheEU
   description: |
@@ -17,9 +13,9 @@ publisher:
     mySociety. It is not an official EU website.
   url: https://www.asktheeu.org/
 maintainer:
-  name: DARC
+  name: Data and Research Center
   url: https://dataresearchcenter.org
-  logo_url: https://cdn.investigativedata.org/style/logos/darc/svg/DARC-Logo-RGB-Horizontal-Neg.svg
+  logo_url: https://darcdn.et/style/logos/darc/svg/DARC-Logo-RGB-Horizontal-Neg.svg
 git_repo: https://github.com/dataresearchcenter/datasets
 
 extract:

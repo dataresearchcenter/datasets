@@ -16,13 +16,9 @@ publisher:
   url: https://op.europa.eu
   official: true
 maintainer:
-  name: "||)·|()"
-  url: https://investigativedata.io
-
-resources:
-  - name: entities.ftm.json
-    url: https://data.ftm.store/eu_horizon_europe/entities.ftm.json
-    mime_type: application/json+ftm
+  name: Data and Research Center
+  url: https://dataresearchcenter.org
+  logo_url: https://darcdn.et/style/logos/darc/svg/DARC-Logo-RGB-Horizontal-Neg.svg
 
 extract:
   sources:

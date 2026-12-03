@@ -1,15 +1,16 @@
 name: de_abgeordnetenwatch_lobbymeetings
 title: Lobbytreffen (Abgeordnetenwatch)
 prefix: de-aw
-resources:
-  - name: entities.ftm.json
-    url: https://data.ftm.store/de_abgeordnetenwatch_lobbymeetings/entities.ftm.json
-    mime_type: application/json+ftm
 publisher:
   name: Parlamentwatch e.V.
   description: The non-profit association Parlamentwatch e.V.
   url: https://www.abgeordnetenwatch.de/
 data_url: https://www.abgeordnetenwatch.de/die-lobbykontakte-der-bundesregierung-liste
+
+maintainer:
+  name: Data and Research Center
+  url: https://dataresearchcenter.org
+  logo_url: https://darcdn.et/style/logos/darc/svg/DARC-Logo-RGB-Horizontal-Neg.svg
 
 extract:
   sources:

@@ -3,6 +3,10 @@ title: Registered Lobby Organizations (FR)
 publisher:
   name: High-Authority for Transparency in Pubic Life
   url: https://www.hatvp.fr
+maintainer:
+  name: Data and Research Center
+  url: https://dataresearchcenter.org
+  logo_url: https://darcdn.et/style/logos/darc/svg/DARC-Logo-RGB-Horizontal-Neg.svg
 extract:
   sources:
     - uri: https://www.hatvp.fr/agora/opendata/agora_repertoire_opendata.json

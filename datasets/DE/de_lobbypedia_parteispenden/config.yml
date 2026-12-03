@@ -11,6 +11,11 @@ publisher:
   description: Non-profit organisation
   url: https://lobbypedia.de/wiki/Parteispenden-datenbank
 
+maintainer:
+  name: Data and Research Center
+  url: https://dataresearchcenter.org
+  logo_url: https://darcdn.et/style/logos/darc/svg/DARC-Logo-RGB-Horizontal-Neg.svg
+
 # Semantic MediaWiki ask query against the lobbypedia api. SMW caps results
 # at 10.000 per query (and silently resets offsets beyond ~5.000, so
 # pagination can't recover more). The extract handler iterates the `{year}`

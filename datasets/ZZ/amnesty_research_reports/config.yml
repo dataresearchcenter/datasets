@@ -1,5 +1,9 @@
 name: amnesty_research_reports
 description: Amnesty International Research Reports
+maintainer:
+  name: Data and Research Center
+  url: https://dataresearchcenter.org
+  logo_url: https://darcdn.et/style/logos/darc/svg/DARC-Logo-RGB-Horizontal-Neg.svg
 stealthy: true
 
 pipeline:

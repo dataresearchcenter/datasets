@@ -19,7 +19,8 @@ publisher:
   country: de
   url: https://fragdenstaat.de
 maintainer:
-  name: "||)·|()"
-  url: https://investigativedata.io
+  name: Data and Research Center
+  url: https://dataresearchcenter.org
+  logo_url: https://darcdn.et/style/logos/darc/svg/DARC-Logo-RGB-Horizontal-Neg.svg
 content_type: documents
 data_url: https://fragdenstaat.de/dokumente/sammlung/114-military-industry-meetings/

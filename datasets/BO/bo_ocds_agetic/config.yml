@@ -35,9 +35,9 @@ coverage:
   end: '2020-12-31'
 license: https://datos.gob.bo/licenses/41
 maintainer:
-  name: DARC
+  name: Data and Research Center
   url: https://dataresearchcenter.org
-  logo_url: https://cdn.investigativedata.org/style/logos/darc/svg/DARC-Logo-RGB-Horizontal-Neg.svg
+  logo_url: https://darcdn.et/style/logos/darc/svg/DARC-Logo-RGB-Horizontal-Neg.svg
 git_repo: https://github.com/dataresearchcenter/datasets
 extract:
   handler: common.ocds.extract:handle
