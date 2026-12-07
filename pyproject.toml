@@ -28,11 +28,11 @@ dependencies = [
     "ftfy (>=6.3.1,<7.0.0)",
     "lzip (>=1.2.0,<2.0.0)",
     "pycountry (>=24.6.1,<25.0.0)",
-    "memorious4 @ git+https://github.com/dataresearchcenter/memorious",
+    "memorious4 @ git+https://github.com/dataresearchcenter/memorious@feat/warc",
     "investigraph @ git+https://github.com/dataresearchcenter/investigraph-etl.git",
-    "ftm-lakehouse @ git+https://github.com/openaleph/ftm-lakehouse.git",
-    "anystore @ git+https://github.com/dataresearchcenter/anystore.git",
-    "ftmq (>=5.3.3,<6.0.0)",
+    "ftm-lakehouse (>=0.11.1,<0.12.0)",
+    "anystore (>=1.7.0,<2.0.0)",
+    "ftmq (>=5.5.0,<6.0.0)",
     "python-calamine (>=0.10.0,<0.11.0)",
 ]
 
