@@ -118,7 +118,7 @@ deploy:
 
 GitHub workflows (`.github/workflows/`):
 
-- `build-docker.yml` - every push builds the image (tags: branch, sha) and runs `contrib/crawl.py check` in it, on a branch also for the changed datasets. On `main` it then releases: commitizen (`.cz.toml`) bumps the CalVer version `YYYY.MM.N` (`N`th release that month), writes `CHANGELOG.md`, commits and tags, and the checked image gets the version and `latest` tags. Never bump the version by hand.
+- `build-docker.yml` - every push builds the image (tags: branch, sha) and runs `contrib/crawl.py check` in it, on a branch also for the changed datasets. On `main` it then releases: commitizen (`[tool.commitizen]` in `pyproject.toml`) bumps the CalVer version `YYYY.MM.N` (`N`th release that month), writes `CHANGELOG.md`, commits and tags, and the checked image gets the version and `latest` tags. Never bump the version by hand.
 - `crawl.yml` - hourly: resolves `latest` to its digest, plans the datasets due in that hour and runs each via `run-dataset.yml`. Manual runs take dataset names or patterns (`de_bgh *_ocds_*`).
 - `run-dataset.yml` - one dataset in one image: `make investigraph|memorious`, never two runs of a dataset at once.
 - `catalog.yml` - `make publish` every 12h (fails until `publish` is ported).

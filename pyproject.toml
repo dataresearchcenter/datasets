@@ -48,6 +48,17 @@ packages = [
 ]
 
 
+# CalVer `YYYY.MM.N`, bumped on every push to main by the build-docker workflow
+# (`cz bump --yes <version>`), see README
+[tool.commitizen]
+name = "cz_conventional_commits"
+version_provider = "pep621"
+version_files = ["VERSION", "README.md:Current version"]
+tag_format = "$version"
+annotated_tag = true
+update_changelog_on_bump = true
+changelog_incremental = true
+
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
 build-backend = "poetry.core.masonry.api"
