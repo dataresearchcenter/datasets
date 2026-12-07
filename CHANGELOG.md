@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026.12.4 (2026-12-07)
+
+### Fix
+
+- **builders**: update ocds template
+- **datasets**: update maintainer
+
 ## 2026.12.3 (2026-12-07)
 
 ## 2026.12.2 (2026-12-03)
