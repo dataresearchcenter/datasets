@@ -1,5 +1,5 @@
 # pinned by digest so a rebuild doesn't pick up a moved tag, dependabot bumps it
-FROM ghcr.io/dataresearchcenter/investigraph:main@sha256:921ab790797cbcde2279b9be123ebd7c4444418c472bceb3bea7f72672d72783 AS upstream
+FROM ghcr.io/dataresearchcenter/investigraph:main@sha256:5b75a1f169e463a774f7b112ddb8bd7ff0e860f0ca202b4860e57631ad42e6d3 AS upstream
 
 # plyvel and lzip have no wheels for python 3.14: build them here, so the
 # compiler stays out of the image
