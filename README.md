@@ -2,7 +2,7 @@
 
 https://dataresearchcenter.org/library
 
-Current version: 2026.12.5
+Current version: 2026.12.6
 
 Dataset definitions for the DARC Data Library: `datasets/<CC>/<name>/config.yml`, run by investigraph (structured data to FtM entities) or memorious (documents to files, when the config has a `pipeline`). Shared code in `common/`.
 
